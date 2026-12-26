@@ -58,7 +58,7 @@ class AccessAndAccountTest extends TestCase
             $this->actingAs($this->user())->get($url)->assertNotFound();
             $this->actingAs($owner)->get($url)->assertOk();
             $this->actingAs($this->user('moderator'))->get($url)->assertOk();
-            $this->actingAs($this->user('admin'))->get($url)->assertOk();
+            $this->actingAs($this->user('admin'))->get($url)->assertRedirect("/admin/moderation/{$ad->id}");
         }
     }
 

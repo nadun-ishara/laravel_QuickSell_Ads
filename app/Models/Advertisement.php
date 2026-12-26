@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\AdImage;
@@ -34,5 +35,27 @@ class Advertisement extends Model
     }
     public function user(){
         return $this->belongsTo(User::class);
+    }
+    public function moderations(){
+        return $this->hasMany(AdModeration::class);
+    }
+    public function reports(){
+        return $this->hasMany(AdReport::class);
+    }
+    public function openReports(){
+        return $this->reports()->open();
+    }
+
+    /** Case-insensitive search by ad title, seller name or seller email. */
+    public function scopeSearch(Builder $query, ?string $term): void
+    {
+        $query->when($term, fn ($query) => $query->where(fn ($query) => $query
+            ->whereLike('title', "%{$term}%")
+            ->orWhereHas('user', fn ($user) => $user->search($term))));
+    }
+
+    public function resolveReports(User $resolver): void
+    {
+        $this->openReports()->update(['resolved_at' => now(), 'resolved_by' => $resolver->id]);
     }
 }

@@ -3,78 +3,55 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SaveLocationRequest;
 use App\Models\Location;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class LocationController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $locations = Location::with('parent')->latest()->get();
-        return view('locations.index', compact('locations'));
+        $locations = Location::with('parent')->withCount(['advertisements', 'children'])->latest()->get();
+
+        return view('admin.locations.index', compact('locations'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $locations= Location::all();
-        return view ('locations.create', compact('locations'));
-    }
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'parent_id' => 'nullable|exists:locations,id',
-        ]);
+        $locations = Location::orderBy('name')->get();
 
-        Location::create([
-            'name' => $request->name,
-            'slug' => Str::slug($request->name),
-            'parent_id' => $request->parent_id,
-        ]);
+        return view('admin.locations.form', compact('locations'));
+    }
+
+    public function store(SaveLocationRequest $request)
+    {
+        Location::create($request->validated());
 
         return redirect()->route('locations.index')->with('success', 'Location Added Successfully.');
-
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Location $location)
     {
-        //
+        // An item can't be moved under itself or one of its own children
+        $locations = Location::whereNotIn('id', [$location->id, ...$location->descendantIds()])->orderBy('name')->get();
+
+        return view('admin.locations.form', compact('location', 'locations'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function update(SaveLocationRequest $request, Location $location)
     {
-        //
+        $location->update($request->validated());
+
+        return redirect()->route('locations.index')->with('success', 'Location Updated Successfully.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Location $location)
     {
-        //
-    }
+        if ($location->advertisements()->exists() || $location->children()->exists()) {
+            return back()->with('error', "\"{$location->name}\" can't be deleted because it still has ads or sub-locations.");
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $location->delete();
+
+        return back()->with('success', 'Location Deleted Successfully.');
     }
 }

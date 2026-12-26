@@ -24,9 +24,27 @@ class AdvertisementPolicy
     {
         $canView = $advertisement->status === 'active'
             || ($user && $user->id === $advertisement->user_id)
-            || in_array($user?->role?->slug, ['admin', 'moderator'], true);
+            || $user?->isStaff();
 
         return $canView ? Response::allow() : Response::denyAsNotFound();
+    }
+
+    /**
+     * Moderators and admins can review ads, but never their own.
+     */
+    public function moderate(User $user, Advertisement $advertisement): Response
+    {
+        return $user->isStaff() && $user->id !== $advertisement->user_id
+            ? Response::allow()
+            : Response::deny('You cannot review your own ad.');
+    }
+
+    /**
+     * Any signed-in user can report a live ad that isn't theirs.
+     */
+    public function report(User $user, Advertisement $advertisement): bool
+    {
+        return $advertisement->status === 'active' && $user->id !== $advertisement->user_id;
     }
 
     /**

@@ -19,10 +19,6 @@ class AdvertisementController extends Controller
      */
     public function index()
     {
-
-        if (auth()->user()->role_id == 1) {
-        return redirect()->route('admin.moderation.index');
-    }
         $ads = Advertisement::with('images')
             ->where('user_id', auth()->id())
             ->latest()

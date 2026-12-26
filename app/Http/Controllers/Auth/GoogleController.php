@@ -28,7 +28,7 @@ class GoogleController extends Controller
             }
 
             Auth::login($identity->user);
-            return redirect('/');
+            return redirect()->route($identity->user->homeRoute());
         }
         elseif($identity){
             $identity->delete();
@@ -58,7 +58,7 @@ class GoogleController extends Controller
         ]);
 
         Auth::login($user);
-        return redirect('/');
+        return redirect()->route($user->homeRoute());
     }
 
     private function suspendedResponse(){
