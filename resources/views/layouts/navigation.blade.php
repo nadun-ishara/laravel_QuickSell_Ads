@@ -40,31 +40,10 @@
                             </x-nav-link>
                         @endif
 
-                        @if (Auth::user()->role_id == 1)
-                            <x-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.moderation.*')"
-                                class="text-sm font-black text-gray-600 hover:text-indigo-600 uppercase tracking-wider">
-                                Admin Panel
-                            </x-nav-link>
-                        @endif
-
                         @if (Auth::user()->role_id == 2)
-                            <x-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.moderation.*')"
+                            <x-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.*')"
                                 class="text-sm font-black text-gray-600 hover:text-indigo-600 uppercase tracking-wider">
                                 Ad Moderation
-                            </x-nav-link>
-                        @endif
-
-                        @if (Auth::user()->role_id == 1)
-                            <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.index.*')"
-                                class="text-sm font-black text-gray-600 hover:text-indigo-600 uppercase tracking-wider">
-                                Categories
-                            </x-nav-link>
-                        @endif
-
-                        @if (Auth::user()->role_id == 1)
-                            <x-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.index.*')"
-                                class="text-sm font-black text-gray-600 hover:text-indigo-600 uppercase tracking-wider">
-                                Locations
                             </x-nav-link>
                         @endif
                     @endauth
@@ -142,31 +121,13 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('welcome')" :active="request()->routeIs('welcome')">Home</x-responsive-nav-link>
             @auth
-                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">Dashboard</x-responsive-nav-link>
-
-                @if (Auth::user()->role_id == 1)
-                    <x-responsive-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.moderation.*')">
-                        Admin Panel
-                    </x-responsive-nav-link>
+                @if (Auth::user()->role_id !== 1)
+                    <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">Dashboard</x-responsive-nav-link>
                 @endif
 
                 @if (Auth::user()->role_id == 2)
-                    <x-responsive-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.moderation.*')"
-                        class="text-sm font-black text-gray-600 hover:text-indigo-600 uppercase tracking-wider">
+                    <x-responsive-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.*')">
                         Ad Moderation
-                    </x-responsive-nav-link>
-                @endif
-
-                @if (Auth::user()->role_id == 1)
-                    <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.index.*')">
-                        Categories
-                    </x-responsive-nav-link>
-                @endif
-
-                @if (Auth::user()->role_id == 1)
-                    <x-responsive-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.index.*')"
-                        class="text-sm font-black text-gray-600 hover:text-indigo-600 uppercase tracking-wider">
-                        Locations
                     </x-responsive-nav-link>
                 @endif
             @endauth

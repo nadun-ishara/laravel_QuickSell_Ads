@@ -3,78 +3,55 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use App\Http\Requests\SaveCategoryRequest;
 use App\Models\Category;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $categories = Category::with('parent')->latest()->get();
-        return view ('categories.index', compact('categories'));
+        $categories = Category::with('parent')->withCount(['advertisements', 'children'])->latest()->get();
+
+        return view('admin.categories.index', compact('categories'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        $categories= Category::all();
-        return view ('categories.create', compact('categories'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.categories.form', compact('categories'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(SaveCategoryRequest $request)
     {
-        $request->validate([
-            'name'=>'required|string|max:255',
-            'parent_id'=>'nullable|exists:categories,id'
-        ]);
-
-       Category::create([
-            'name'=>$request->name,
-            'slug'=>Str::slug($request->name),
-            'parent_id'=>$request->parent_id,
-        ]);
+        Category::create($request->validated());
 
         return redirect()->route('categories.index')->with('success', 'Category Created Successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Category $category)
     {
-        //
+        // An item can't be moved under itself or one of its own children
+        $categories = Category::whereNotIn('id', [$category->id, ...$category->descendantIds()])->orderBy('name')->get();
+
+        return view('admin.categories.form', compact('category', 'categories'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function update(SaveCategoryRequest $request, Category $category)
     {
-        //
+        $category->update($request->validated());
+
+        return redirect()->route('categories.index')->with('success', 'Category Updated Successfully.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Category $category)
     {
-        //
-    }
+        if ($category->advertisements()->exists() || $category->children()->exists()) {
+            return back()->with('error', "\"{$category->name}\" can't be deleted because it still has ads or sub-categories.");
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $category->delete();
+
+        return back()->with('success', 'Category Deleted Successfully.');
     }
 }

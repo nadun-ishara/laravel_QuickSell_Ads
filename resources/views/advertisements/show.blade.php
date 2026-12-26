@@ -103,6 +103,21 @@
                         </div>
                     </div>
 
+                    {{-- report this ad --}}
+                    @if ($ad->status === 'active' && $ad->user_id !== auth()->id())
+                        <div class="mt-8 text-sm" x-data="{ open: @js($errors->hasAny(['reason', 'details'])) }">
+                            @auth
+                                <button type="button" @click="open = !open" :aria-expanded="open" class="font-bold text-slate-400 hover:text-rose-600 transition-colors">Report this ad</button>
+                                <div x-show="open" x-cloak x-transition class="mt-4 max-w-md">
+                                    <x-reason-form :action="route('advertisements.report', $ad)" button="Send report" loading="Sending..."
+                                        :reasons="\App\Models\AdReport::REASONS" text-name="details" text-label="What is wrong?" />
+                                </div>
+                            @else
+                                <a href="{{ route('login') }}" class="font-bold text-slate-400 hover:text-rose-600 transition-colors">Log in to report this ad</a>
+                            @endauth
+                        </div>
+                    @endif
+
                 </div>
             </div>
         </div>

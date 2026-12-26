@@ -86,7 +86,7 @@
                 <span class="text-[10px] text-gray-400 font-medium">170 ads</span>
             </a>
 
-            <a href="{{ route('public.search', ['category' => 8]) }}"
+            <a href="{{ route('public.search', ['category' => 6]) }}"
                 class="group bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl hover:border-indigo-100 transition duration-300 text-center">
                 <div
                     class="bg-red-50 w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition duration-300">

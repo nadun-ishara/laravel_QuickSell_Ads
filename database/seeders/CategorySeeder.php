@@ -18,6 +18,9 @@ class CategorySeeder extends Seeder
             ['name' => 'Electronics', 'slug' => 'electronics'],
             ['name' => 'Property', 'slug' => 'property'],
             ['name' => 'Services', 'slug' => 'services'],
+            ['name' => 'Jobs', 'slug' => 'jobs'],
+            ['name' => 'Pets', 'slug' => 'pets'],
+            ['name' => 'Other', 'slug' => 'other'],
         ];
 
         foreach ($categories as $cat) {

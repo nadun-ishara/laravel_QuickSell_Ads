@@ -21,5 +21,10 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             LocationSeeder::class
             ]);
+
+        // Sample sellers use a known password, so never create them on a live site
+        if (! app()->isProduction()) {
+            $this->call(AdvertisementSeeder::class);
+        }
     }
 }

@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'customer' => \App\Http\Middleware\KeepAdminInPanel::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
     })
