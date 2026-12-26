@@ -8,6 +8,9 @@ use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as GoogleUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\CreatesAds;
 use Tests\TestCase;
 
@@ -75,9 +78,29 @@ class AdminTest extends TestCase
         }
     }
 
-    public function test_admins_land_on_the_dashboard_after_login(): void
+    public function test_each_role_lands_on_its_own_page_after_login(): void
     {
-        $this->post('/login', ['email' => $this->admin->email, 'password' => 'password'])->assertRedirect('/admin/dashboard');
+        foreach (['admin' => '/admin/dashboard', 'moderator' => '/admin/moderation', 'user' => '/'] as $role => $page) {
+            $this->post('/login', ['email' => $this->user($role)->email, 'password' => 'password'])->assertRedirect($page);
+            $this->post('/logout');
+        }
+    }
+
+    #[DataProvider('landingPages')]
+    public function test_google_login_uses_the_same_landing_pages(string $role, string $page): void
+    {
+        $google = (new GoogleUser)->map(['id' => 'g1', 'name' => 'G', 'email' => $this->user($role)->email])->setToken('token');
+        Socialite::shouldReceive('driver->stateless->user')->andReturn($google);
+
+        // The first login links the account, the second one uses that link
+        $this->get('/auth/google/callback')->assertRedirect($page);
+        $this->post('/logout');
+        $this->get('/auth/google/callback')->assertRedirect($page);
+    }
+
+    public static function landingPages(): array
+    {
+        return [['admin', '/admin/dashboard'], ['moderator', '/admin/moderation'], ['user', '/']];
     }
 
     public function test_dashboard_numbers_are_real(): void
