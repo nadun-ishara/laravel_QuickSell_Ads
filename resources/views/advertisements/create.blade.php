@@ -2,26 +2,35 @@
     <div class="min-h-screen bg-[#f8fafc] py-12 px-4 sm:px-6 lg:px-8"
          x-data="{
             previewImages: [],
+            // Previews that are not in the middle of their remove animation
+            get activeImages() {
+                return this.previewImages.filter(image => !image.removing);
+            },
             handleFiles(event) {
                 const files = Array.from(event.target.files);
-                if (this.previewImages.length + files.length > 5) {
+                if (this.activeImages.length + files.length > 5) {
                     alert('You can only upload a maximum of 5 images.');
                 } else {
                     files.forEach(file => {
-                        this.previewImages.push({ file: file, url: URL.createObjectURL(file) });
+                        this.previewImages.push({ file: file, url: URL.createObjectURL(file), removing: false });
                     });
                 }
                 this.syncInput();
             },
-            removeImage(index) {
-                const removed = this.previewImages.splice(index, 1)[0];
-                URL.revokeObjectURL(removed.url);
+            removeImage(image) {
+                if (image.removing) return;
+                image.removing = true;
                 this.syncInput();
+                // Take the preview away once it has shrunk out
+                setTimeout(() => {
+                    this.previewImages = this.previewImages.filter(item => item.url !== image.url);
+                    URL.revokeObjectURL(image.url);
+                }, 200);
             },
             // Make the files that get uploaded match the previews on screen
             syncInput() {
                 const transfer = new DataTransfer();
-                this.previewImages.forEach(image => transfer.items.add(image.file));
+                this.activeImages.forEach(image => transfer.items.add(image.file));
                 this.$refs.imageInput.files = transfer.files;
             }
          }">
@@ -110,11 +119,12 @@
                     <label class="text-sm font-black text-[#0f172a] ml-1 uppercase tracking-tighter">Upload Images</label>
 
                     <div class="grid grid-cols-1 md:grid-cols-8 gap-4" x-show="previewImages.length > 0">
-                        <template x-for="(img, index) in previewImages" :key="img.url">
-                            <div class="relative aspect-square rounded-2xl overflow-hidden border border-slate-200 shadow-sm group">
+                        <template x-for="img in previewImages" :key="img.url">
+                            <div :class="img.removing && 'scale-75 opacity-0'"
+                                class="animate-pop-in transition duration-200 relative aspect-square rounded-2xl overflow-hidden border border-slate-200 shadow-sm group">
                                 <img :src="img.url" class="w-full h-full object-cover">
 
-                                <button type="button" @click="removeImage(index)" class="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button type="button" @click="removeImage(img)" class="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                 </button>
 
@@ -131,7 +141,7 @@
                         <input type="file" name="images[]" x-ref="imageInput" multiple accept="image/*"
                                @change="handleFiles($event)"
                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                        <p class="text-sm font-bold text-[#0f172a]" x-text="previewImages.length > 0 ? previewImages.length + ' images selected' : 'Click to select images'"></p>
+                        <p class="text-sm font-bold text-[#0f172a]" x-text="activeImages.length > 0 ? activeImages.length + ' images selected' : 'Click to select images'"></p>
                         <p class="text-[10px] text-slate-400 mt-2 font-bold uppercase tracking-widest">* Max 5 images allowed</p>
                     </div>
 
@@ -143,8 +153,8 @@
                     @enderror
                 </div>
 
-                <button type="submit"
-                        class="w-full bg-indigo-600 text-white py-5 rounded-2xl font-black text-lg uppercase tracking-widest shadow-xl shadow-indigo-100 hover:bg-indigo-700 transform hover:-translate-y-1 transition-all active:scale-[0.98]">
+                <button type="submit" data-loading-text="Posting..."
+                        class="w-full bg-indigo-600 text-white py-5 rounded-2xl font-black text-lg uppercase tracking-widest shadow-xl shadow-indigo-100 hover:bg-indigo-700 transform hover:-translate-y-1 transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-wait">
                     Post Advertisement
                 </button>
             </form>

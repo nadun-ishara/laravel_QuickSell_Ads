@@ -43,7 +43,7 @@
                             class="text-xs font-black text-slate-400 hover:text-slate-600 uppercase tracking-widest transition-colors">Cancel
                             Changes</a>
 
-                        <button type="submit"
+                        <button type="submit" data-loading-text="Updating..."
                             class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-black px-12 py-4 rounded-2xl shadow-xl shadow-indigo-200 transition-all active:scale-95 uppercase tracking-widest text-sm">
                             Update Advertisement
                         </button>

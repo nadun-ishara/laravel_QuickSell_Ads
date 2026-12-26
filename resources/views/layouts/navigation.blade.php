@@ -135,7 +135,10 @@
 
 
     {{-- responsive nav --}}
-    <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
+    <div x-show="open" x-cloak class="sm:hidden"
+        x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-3"
+        x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-3">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('welcome')" :active="request()->routeIs('welcome')">Home</x-responsive-nav-link>
             @auth

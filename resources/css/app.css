@@ -1,3 +1,34 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Children appear one after another. app.js holds back the ones below the
+   screen until they are scrolled to; without JavaScript they simply appear. */
+@layer components {
+    .reveal-group > * {
+        @apply animate-fade-up;
+    }
+    .reveal-group > :nth-child(8n + 2) { animation-delay: 50ms; }
+    .reveal-group > :nth-child(8n + 3) { animation-delay: 100ms; }
+    .reveal-group > :nth-child(8n + 4) { animation-delay: 150ms; }
+    .reveal-group > :nth-child(8n + 5) { animation-delay: 200ms; }
+    .reveal-group > :nth-child(8n + 6) { animation-delay: 250ms; }
+    .reveal-group > :nth-child(8n + 7) { animation-delay: 300ms; }
+    .reveal-group > :nth-child(8n + 8) { animation-delay: 350ms; }
+}
+
+/* Respect the "reduce motion" setting of the device */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -59,7 +59,7 @@
                         </div>
                     </div>
 
-                    <button type="submit"
+                    <button type="submit" data-loading-text="Searching..."
                         class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 uppercase tracking-widest text-xs active:scale-95">
                         Apply Filters
                     </button>
@@ -99,10 +99,10 @@
                 </div>
 
                 @if ($ads->count() > 0)
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="reveal-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                         @foreach ($ads as $ad)
                             <a href="{{ route('public.ad.show', $ad->id) }}"
-                                class="bg-white rounded-[2rem] shadow-xl shadow-slate-200/40 hover:shadow-2xl hover:shadow-indigo-100 transition-all overflow-hidden border border-slate-100 group block">
+                                class="bg-white rounded-[2rem] shadow-xl shadow-slate-200/40 hover:shadow-2xl hover:shadow-indigo-100 hover:-translate-y-1 transition-all duration-300 overflow-hidden border border-slate-100 group block">
                                 <div x-data="{ active: 0, count: {{ $ad->images->count() }} }" class="relative h-56 bg-slate-100">
                                     @if ($ad->images->count() > 0)
                                         @foreach ($ad->images as $index => $image)
