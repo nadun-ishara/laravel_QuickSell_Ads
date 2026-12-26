@@ -17,11 +17,16 @@ class AdvertisementPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Anyone can view an active ad. Other ads are only visible to their owner,
+     * moderators and admins; everyone else gets a 404.
      */
-    public function view(User $user, Advertisement $advertisement): bool
+    public function view(?User $user, Advertisement $advertisement): Response
     {
-        return false;
+        $canView = $advertisement->status === 'active'
+            || ($user && $user->id === $advertisement->user_id)
+            || in_array($user?->role?->slug, ['admin', 'moderator'], true);
+
+        return $canView ? Response::allow() : Response::denyAsNotFound();
     }
 
     /**

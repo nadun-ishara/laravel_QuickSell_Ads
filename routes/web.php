@@ -38,7 +38,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/moderation', [ModerationController::class, 'index'])->name('admin.moderation.index');
     Route::post('/admin/ads/{id}/approve', [ModerationController::class, 'approve'])->name('admin.ads.approve');
     Route::post('/admin/ads/{id}/reject', [ModerationController::class, 'reject'])->name('admin.ads.reject');
+});
 
+Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('categories', CategoryController::class);
     Route::resource('locations', LocationController::class);
 });
