@@ -22,20 +22,6 @@
     <div class="py-12 bg-slate-50/50">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
 
-            @if(session('success'))
-                <div class="mb-6 bg-emerald-50 border border-emerald-100 text-emerald-600 px-6 py-4 rounded-[2rem] font-bold text-sm shadow-sm flex items-center gap-3">
-                    <span class="bg-emerald-500 text-white p-2 rounded-full text-[10px]">✓</span>
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="mb-6 bg-red-50 border border-red-100 text-red-600 px-6 py-4 rounded-[2rem] font-bold text-sm shadow-sm flex items-center gap-3">
-                    <span class="bg-red-500 text-white p-2 rounded-full text-[10px]">✓</span>
-                    {{ session('error') }}
-                </div>
-            @endif
-
             <div class="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-50">

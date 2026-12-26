@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="bg-gradient-to-r from-indigo-700 to-purple-800 py-20 px-4">
-        <div class="max-w-7xl mx-auto text-center">
+        <div class="reveal-group max-w-7xl mx-auto text-center">
             <h1 class="text-4xl md:text-6xl font-extrabold text-white mb-6 tracking-tight">
                 Buy & Sell Everything <br><span class="text-indigo-200">Faster with QuickSell</span>
             </h1>
@@ -13,7 +13,7 @@
                     <input type="text" name="query" value="{{ request('query') }}"
                         placeholder="What are you looking for ?"
                         class="w-full pl-6 pr-32 py-5 rounded-full border-none shadow-2xl focus:ring-4 focus:ring-indigo-300 text-lg">
-                    <button type="submit"
+                    <button type="submit" data-loading-text="Search"
                         class="absolute right-3 top-3 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-full font-bold transition duration-200">
                         Search
                     </button>
@@ -33,7 +33,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+        <div class="reveal-group grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
             <a href="{{ route('public.search', ['category' => 1]) }}"
                 class="group bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl hover:border-indigo-100 transition duration-300 text-center">
                 <div
@@ -135,10 +135,10 @@
             <h2 class="text-2xl font-bold text-gray-800 mb-8 flex">Latest Advertisements</h2>
             <a href="{{ route('public.search') }}" class="text-indigo-600 font-bold text-sm hover:underline">See all Advertisements →</a>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div class="reveal-group grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             @foreach ($ads as $ad)
                 <a href="{{ route('public.ad.show', $ad->id) }}"
-                    class="bg-white rounded-2xl shadow-sm hover:shadow-md transition-all overflow-hidden border border-gray-100 group block">
+                    class="bg-white rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 overflow-hidden border border-gray-100 group block">
 
                     <div x-data="{ active: 0, count: {{ $ad->images->count() }} }" class="relative h-48 bg-gray-200">
                         @foreach ($ad->images as $index => $image)
@@ -190,7 +190,7 @@
     </div>
 
     {{-- logincard --}}
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="reveal-group max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <div class="relative overflow-hidden rounded-[2.5rem] bg-indigo-600 shadow-2xl mb-10">
 
         <div class="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-white/10 rounded-full blur-3xl"></div>
