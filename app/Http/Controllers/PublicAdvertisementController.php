@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use App\Models\Advertisement;
 use App\Models\Category;
 use App\Models\Location;
@@ -46,6 +47,8 @@ class PublicAdvertisementController extends Controller
     public function show(string $id)
     {
         $ad = Advertisement::with(['category', 'location', 'images'])->findOrFail($id);
+        Gate::authorize('view', $ad);
+
         return view('advertisements.show', compact('ad'));
     }
 
@@ -62,8 +65,9 @@ class PublicAdvertisementController extends Controller
         if($request->filled('query')){
             $searchTerm =$request->query('query');
             $query->where(function($q) use ($searchTerm){
-                $q->where('title', 'LIKE', "%{$searchTerm}%")
-                ->orWhere('description', 'LIKE', "%{$searchTerm}%");
+                // whereLike is case-insensitive (ILIKE on PostgreSQL)
+                $q->whereLike('title', "%{$searchTerm}%")
+                ->orWhereLike('description', "%{$searchTerm}%");
             });
         }
         // filter by category

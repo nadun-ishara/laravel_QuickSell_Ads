@@ -23,6 +23,10 @@ class GoogleController extends Controller
         ->first();
 
         if ($identity){
+            if ($identity->user->isSuspended()) {
+                return $this->suspendedResponse();
+            }
+
             Auth::login($identity->user);
             return redirect('/');
         }
@@ -42,6 +46,10 @@ class GoogleController extends Controller
             ]);
         }
 
+        if ($user->isSuspended()) {
+            return $this->suspendedResponse();
+        }
+
         OauthIdentity::create([     //save OAuth
             'user_id'=> $user->id,
             'provider_name'=>'google',
@@ -51,5 +59,9 @@ class GoogleController extends Controller
 
         Auth::login($user);
         return redirect('/');
+    }
+
+    private function suspendedResponse(){
+        return redirect()->route('login')->withErrors(['email' => User::SUSPENDED_MESSAGE]);
     }
 }

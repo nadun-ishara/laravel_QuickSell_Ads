@@ -6,18 +6,23 @@
                 const files = Array.from(event.target.files);
                 if (this.previewImages.length + files.length > 5) {
                     alert('You can only upload a maximum of 5 images.');
-                    return;
+                } else {
+                    files.forEach(file => {
+                        this.previewImages.push({ file: file, url: URL.createObjectURL(file) });
+                    });
                 }
-                files.forEach(file => {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        this.previewImages.push(e.target.result);
-                    };
-                    reader.readAsDataURL(file);
-                });
+                this.syncInput();
             },
             removeImage(index) {
-                this.previewImages.splice(index, 1);
+                const removed = this.previewImages.splice(index, 1)[0];
+                URL.revokeObjectURL(removed.url);
+                this.syncInput();
+            },
+            // Make the files that get uploaded match the previews on screen
+            syncInput() {
+                const transfer = new DataTransfer();
+                this.previewImages.forEach(image => transfer.items.add(image.file));
+                this.$refs.imageInput.files = transfer.files;
             }
          }">
 
@@ -105,9 +110,9 @@
                     <label class="text-sm font-black text-[#0f172a] ml-1 uppercase tracking-tighter">Upload Images</label>
 
                     <div class="grid grid-cols-1 md:grid-cols-8 gap-4" x-show="previewImages.length > 0">
-                        <template x-for="(img, index) in previewImages" :key="index">
+                        <template x-for="(img, index) in previewImages" :key="img.url">
                             <div class="relative aspect-square rounded-2xl overflow-hidden border border-slate-200 shadow-sm group">
-                                <img :src="img" class="w-full h-full object-cover">
+                                <img :src="img.url" class="w-full h-full object-cover">
 
                                 <button type="button" @click="removeImage(index)" class="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -123,7 +128,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                         </div>
-                        <input type="file" name="images[]" multiple accept="image/*"
+                        <input type="file" name="images[]" x-ref="imageInput" multiple accept="image/*"
                                @change="handleFiles($event)"
                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                         <p class="text-sm font-bold text-[#0f172a]" x-text="previewImages.length > 0 ? previewImages.length + ' images selected' : 'Click to select images'"></p>

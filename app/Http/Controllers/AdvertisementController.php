@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAdvertisementRequest;
 use App\Models\Advertisement;
 use App\Models\AdImage;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Category;
 use App\Models\Location;
@@ -81,6 +82,7 @@ class AdvertisementController extends Controller
     public function show(string $id)
     {
         $ad = Advertisement::with(['images', 'category', 'location'])->findOrFail($id);
+        Gate::authorize('view', $ad);
 
         return view('advertisements.show', compact('ad'));
     }

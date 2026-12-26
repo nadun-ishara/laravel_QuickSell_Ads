@@ -17,6 +17,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const SUSPENDED_MESSAGE = 'Your account has been suspended. Please contact support.';
+
     /**
      * Get the attributes that should be cast.
      *
@@ -33,5 +35,18 @@ class User extends Authenticatable
 
     public function role(){
         return $this->belongsTo(Role::class);
+    }
+
+    public function advertisements(){
+        return $this->hasMany(Advertisement::class);
+    }
+
+    public function oauthIdentities(){
+        return $this->hasMany(OauthIdentity::class);
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === 'suspended';
     }
 }
