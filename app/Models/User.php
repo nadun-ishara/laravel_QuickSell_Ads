@@ -66,7 +66,11 @@ class User extends Authenticatable
     /** Route name of the page to open after logging in. */
     public function homeRoute(): string
     {
-        return $this->isAdmin() ? 'admin.dashboard' : 'welcome';
+        return match ($this->role?->slug) {
+            'admin' => 'admin.dashboard',
+            'moderator' => 'admin.moderation.index',
+            default => 'welcome',
+        };
     }
 
     public function isStaff(): bool
