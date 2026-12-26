@@ -12,7 +12,7 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('role')->insert([
+        DB::table('role')->upsert([
             [
                 'id' => 1,
                 'name' => 'Admin',
@@ -28,16 +28,6 @@ class RoleSeeder extends Seeder
                 'name' => 'User',
                 'slug' => 'user',
             ],
-        ]);
-
-        foreach($roles as $role){
-            Role::updateOrCreate(
-                ['id' =>$role['id']],
-                [
-                    'name' =>$role['name'],
-                    'slug' =>$role['slug']
-                ]
-            );
-        }
+        ], ['id'], ['name', 'slug']);
     }
 }
