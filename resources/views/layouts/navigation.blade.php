@@ -151,8 +151,7 @@
                 @endif
 
                 @if (Auth::user()->role_id == 2)
-                    <x-responsive-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.moderation.*')"
-                        class="text-sm font-black text-gray-600 hover:text-indigo-600 uppercase tracking-wider">
+                    <x-responsive-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.moderation.*')">
                         Ad Moderation
                     </x-responsive-nav-link>
                 @endif
@@ -164,8 +163,7 @@
                 @endif
 
                 @if (Auth::user()->role_id == 1)
-                    <x-responsive-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.index.*')"
-                        class="text-sm font-black text-gray-600 hover:text-indigo-600 uppercase tracking-wider">
+                    <x-responsive-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.index.*')">
                         Locations
                     </x-responsive-nav-link>
                 @endif
