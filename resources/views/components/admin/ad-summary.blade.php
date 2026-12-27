@@ -12,3 +12,4 @@
         <span class="block text-xs text-slate-500">{{ $ad->user->name }} · {{ $ad->user->email }}</span>
     </div>
 </div>
+

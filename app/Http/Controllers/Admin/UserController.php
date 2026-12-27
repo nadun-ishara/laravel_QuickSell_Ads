@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
+    /** View only: roles are managed on the Staff page. */
     public function index(Request $request)
     {
         $filters = $request->validate([
@@ -28,16 +29,16 @@ class UserController extends Controller
 
         $roles = Role::orderBy('id')->get();
 
-        return view('admin.users.index', compact('users', 'roles'));
-    }
+        // Numbers for the cards at the top: always about all users, not the filtered list
+        $stats = [
+            'total' => User::count(),
+            'active' => User::where('status', 'active')->count(),
+            'suspended' => User::where('status', 'suspended')->count(),
+            'sellers' => User::has('advertisements')->count(),
+            'roles' => User::selectRaw('role_id, count(*) as total')->groupBy('role_id')->pluck('total', 'role_id'),
+        ];
 
-    public function updateRole(Request $request, User $user)
-    {
-        $this->denyOwnAccount($request, $user);
-
-        $user->update($request->validate(['role_id' => 'required|integer|exists:role,id']));
-
-        return back()->with('success', "{$user->name} is now: {$user->role->name}.");
+        return view('admin.users.index', compact('users', 'roles', 'stats'));
     }
 
     public function updateStatus(Request $request, User $user)

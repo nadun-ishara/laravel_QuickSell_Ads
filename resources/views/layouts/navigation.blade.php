@@ -41,9 +41,9 @@
                         @endif
 
                         @if (Auth::user()->role_id == 2)
-                            <x-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.*')"
+                            <x-nav-link :href="route(Auth::user()->homeRoute())" :active="request()->routeIs('admin.*')"
                                 class="text-sm font-black text-gray-600 hover:text-indigo-600 uppercase tracking-wider">
-                                Ad Moderation
+                                Staff Panel
                             </x-nav-link>
                         @endif
                     @endauth
@@ -126,8 +126,8 @@
                 @endif
 
                 @if (Auth::user()->role_id == 2)
-                    <x-responsive-nav-link :href="route('admin.moderation.index')" :active="request()->routeIs('admin.*')">
-                        Ad Moderation
+                    <x-responsive-nav-link :href="route(Auth::user()->homeRoute())" :active="request()->routeIs('admin.*')">
+                        Staff Panel
                     </x-responsive-nav-link>
                 @endif
             @endauth
