@@ -44,7 +44,6 @@ class AdminTest extends TestCase
             $this->get($url)->assertForbidden();
         }
 
-        $this->patch("/admin/users/{$this->admin->id}/role", ['role_id' => 3])->assertForbidden();
         $this->patch("/admin/users/{$this->admin->id}/status", ['status' => 'suspended'])->assertForbidden();
         $this->actingAs($this->admin)->get('/dashboard')->assertRedirect('/admin/dashboard');
     }
@@ -123,30 +122,47 @@ class AdminTest extends TestCase
         $this->assertSame([1, 1, 0, 0], [$activity->moderations_count, $activity->approved_count, $activity->rejected_count, $activity->taken_down_count]);
     }
 
-    public function test_admin_can_find_users_and_change_role_and_status(): void
+    public function test_users_page_is_view_only_with_percentages(): void
     {
-        $user = $this->user('user', ['name' => 'Saman Kumara']);
-        $this->user('user', ['name' => 'Someone Else']);
+        $this->user('user', ['name' => 'Saman Kumara', 'status' => 'suspended']);
+        $seller = $this->user('user', ['name' => 'Someone Else']);
+        $this->ad($seller);
+        $this->ad($seller);
+        $this->user('moderator');
         $this->actingAs($this->admin);
 
-        $this->get('/admin/users?q=saman')->assertSee('Saman Kumara')->assertDontSee('Someone Else');
+        $response = $this->get('/admin/users')->assertOk()->assertSee('Saman Kumara');
+        $stats = $response->viewData('stats');
+        $this->assertSame([4, 3, 1, 1], [$stats['total'], $stats['active'], $stats['suspended'], $stats['sellers']]);
+        $this->assertEquals([1 => 1, 2 => 1, 3 => 2], $stats['roles']->all());
+        $response->assertSeeInOrder(['Active users', '75%', 'Suspended users', '25%', 'Users with ads', '25%', 'Users by role', '50%']);
 
-        $moderatorRole = Role::firstWhere('slug', 'moderator')->id;
-        $this->patch("/admin/users/{$user->id}/role", ['role_id' => $moderatorRole])->assertSessionHas('success', 'Saman Kumara is now: Moderator.');
-        $this->assertSame($moderatorRole, $user->refresh()->role_id);
-        $this->patch("/admin/users/{$user->id}/role", ['role_id' => 99])->assertSessionHasErrors('role_id');
+        // Nothing on the page can change a user: the only POST form is the log out button
+        $this->assertSame(1, substr_count($response->getContent(), 'method="POST"'));
+        $response->assertDontSee('name="role_id"', false)->assertDontSee('Suspend<', false);
 
-        $this->patch("/admin/users/{$user->id}/status", ['status' => 'suspended']);
-        $this->assertTrue($user->refresh()->isSuspended());
-        $this->get('/admin/users?status=suspended')->assertSee('Saman Kumara')->assertDontSee('Someone Else');
-        $this->patch("/admin/users/{$user->id}/status", ['status' => 'active']);
-        $this->assertFalse($user->refresh()->isSuspended());
+        // Filters change the list, not the percentages
+        $filtered = $this->get('/admin/users?q=saman')->assertSee('Saman Kumara')->assertDontSee('Someone Else');
+        $this->assertSame(4, $filtered->viewData('stats')['total']);
+    }
+
+    public function test_admin_can_suspend_a_seller_from_the_review_page(): void
+    {
+        $ad = $this->ad();
+        $form = "/admin/users/{$ad->user_id}/status";
+
+        $this->actingAs($this->user('moderator'))->get("/admin/moderation/{$ad->id}")->assertOk()->assertDontSee($form);
+        $this->actingAs($this->admin)->get("/admin/moderation/{$ad->id}")->assertSee($form);
+
+        $this->patch($form, ['status' => 'suspended'])->assertSessionHas('success');
+        $this->assertTrue($ad->user->refresh()->isSuspended());
+        $this->patch($form, ['status' => 'active']);
+        $this->assertFalse($ad->user->refresh()->isSuspended());
     }
 
     public function test_admin_cannot_lock_themselves_out(): void
     {
         $this->actingAs($this->admin);
-        $this->patch("/admin/users/{$this->admin->id}/role", ['role_id' => 3])->assertForbidden();
         $this->patch("/admin/users/{$this->admin->id}/status", ['status' => 'suspended'])->assertForbidden();
     }
 

@@ -21,6 +21,8 @@
                 <p class="text-slate-500 font-medium">Enter your credentials to access your account</p>
             </div>
 
+            <x-auth-session-status class="mb-6 text-center" :status="session('status')" />
+
             <form method="POST" action="{{ route('login') }}" class="space-y-6">
                 @csrf
 
@@ -32,7 +34,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                         </span>
-                        <input id="email" type="email" name="email" :value="old('email')" required autofocus
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
                             class="block w-full pl-12 pr-4 py-4 bg-[#f8fafc] border border-slate-200 rounded-2xl text-slate-900 text-sm focus:ring-2 focus:ring-indigo-600 focus:border-transparent focus:bg-white transition-all duration-200"
                             placeholder="name@example.com">
                     </div>

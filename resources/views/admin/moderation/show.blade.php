@@ -1,6 +1,8 @@
 <x-admin-layout title="Review ad" subtitle="Ad #{{ $ad->id }}: {{ $ad->title }}">
     <x-slot name="actions">
-        <a href="{{ route('admin.moderation.index') }}" class="shrink-0 text-sm font-semibold text-slate-500 hover:text-indigo-600">Back to pending</a>
+        @can('open-moderation')
+            <a href="{{ route('admin.moderation.index') }}" class="shrink-0 text-sm font-semibold text-slate-500 hover:text-indigo-600">Back to pending</a>
+        @endcan
     </x-slot>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -81,7 +83,7 @@
                 <h3 class="font-bold text-slate-800 mb-4">Decision</h3>
                 @if ($ad->user_id === auth()->id())
                     <p class="text-sm text-slate-500">This is your own ad, so another moderator or admin must review it.</p>
-                @elseif ($ad->status === 'pending')
+                @elseif ($ad->status === 'pending' && auth()->user()->can('open-moderation'))
                     <form method="POST" action="{{ route('admin.ads.approve', $ad) }}">
                         @csrf
                         <button type="submit" data-loading-text="Approving..."
@@ -89,15 +91,17 @@
                     </form>
                     <hr class="my-5 border-slate-100">
                     <x-reason-form :action="route('admin.ads.reject', $ad)" button="Reject" loading="Rejecting..." :reasons="\App\Models\AdModeration::REASONS" text-label="Details for the seller" />
-                @elseif ($ad->status === 'active')
+                @elseif ($ad->status === 'active' && auth()->user()->can('take-down-ads'))
                     <p class="text-sm text-slate-500 mb-4">This ad is live. Taking it down hides it and emails the seller.</p>
                     <x-reason-form :action="route('admin.ads.take-down', $ad)" button="Take down" loading="Taking down..." :reasons="\App\Models\AdModeration::REASONS" text-label="Details for the seller" />
+                @elseif ($ad->status !== 'rejected')
+                    <p class="text-sm text-slate-500">You can view this ad, but you don't have access to make this decision.</p>
                 @else
                     <p class="text-sm text-slate-500">This ad is not live. It comes back for review if the seller edits it.</p>
                 @endif
             </x-admin.card>
 
-            @if ($ad->openReports->isNotEmpty())
+            @if ($ad->openReports->isNotEmpty() && auth()->user()->can('open-reports'))
                 <x-admin.card class="p-6">
                     <h3 class="font-bold text-slate-800 mb-4">Open reports ({{ $ad->openReports->count() }})</h3>
                     <ul class="space-y-4 text-sm">
@@ -128,6 +132,9 @@
                 <p class="text-slate-500">{{ $ad->user->advertisements_count }} {{ Str::plural('ad', $ad->user->advertisements_count) }}, {{ $ad->user->rejected_ads_count }} currently rejected</p>
                 @if ($ad->user->isSuspended())
                     <div class="mt-3"><x-status-badge status="suspended" /></div>
+                @endif
+                @if (auth()->user()->isAdmin() && ! $ad->user->is(auth()->user()))
+                    <div class="mt-4 pt-4 border-t border-slate-100"><x-admin.suspend-button :user="$ad->user" /></div>
                 @endif
             </x-admin.card>
         </div>

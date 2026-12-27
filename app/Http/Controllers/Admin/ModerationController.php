@@ -74,7 +74,7 @@ class ModerationController extends Controller
     public function approve(Request $request, Advertisement $ad)
     {
         if (! $this->decide($request->user(), $ad, 'pending', 'active', 'approved')) {
-            return $this->alreadyHandled();
+            return $this->alreadyHandled($ad);
         }
 
         SendAdStatusEmail::dispatch($ad, 'Approved',
@@ -88,7 +88,7 @@ class ModerationController extends Controller
         $decision = $this->validateReason($request);
 
         if (! $this->decide($request->user(), $ad, 'pending', 'rejected', 'rejected', $decision)) {
-            return $this->alreadyHandled();
+            return $this->alreadyHandled($ad);
         }
 
         SendAdStatusEmail::dispatch($ad, 'Rejected', $this->reasonEmail($ad, 'was not approved', $decision));
@@ -102,7 +102,7 @@ class ModerationController extends Controller
         $decision = $this->validateReason($request);
 
         if (! $this->decide($request->user(), $ad, 'active', 'rejected', 'taken_down', $decision)) {
-            return $this->alreadyHandled();
+            return $this->alreadyHandled($ad);
         }
 
         SendAdStatusEmail::dispatch($ad, 'Taken Down', $this->reasonEmail($ad, 'was taken down', $decision));
@@ -160,8 +160,8 @@ class ModerationController extends Controller
             .'You can edit the ad from your dashboard and it will be reviewed again.';
     }
 
-    private function alreadyHandled()
+    private function alreadyHandled(Advertisement $ad)
     {
-        return redirect()->route('admin.moderation.index')->with('error', 'This advertisement has already been handled.');
+        return redirect()->route('admin.moderation.show', $ad)->with('error', 'This advertisement has already been handled.');
     }
 }
