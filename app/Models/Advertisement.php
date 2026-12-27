@@ -11,6 +11,11 @@ class Advertisement extends Model
 {
     use HasFactory;
 
+    /** Sri Lankan numbers such as 077 123 4567 or +94 77 123 4567 */
+    public const PHONE_RULES = ['required', 'string', 'max:20', 'regex:/^(?:0|\+?94)[ -]?[1-9](?:[ -]?[0-9]){8}$/'];
+
+    public const PHONE_MESSAGE = 'Please enter a valid phone number, for example 077 123 4567.';
+
     protected $fillable = [
         'title',
         'slug',
@@ -22,7 +27,14 @@ class Advertisement extends Model
         'category_id',
         'location_id',
         'published_at',
+        'phone',
     ];
+
+    /** Link that opens the phone's dialer. */
+    public function phoneLink(): string
+    {
+        return 'tel:'.preg_replace('/[^0-9+]/', '', $this->phone);
+    }
 
     public function images(){
         return $this->hasMany(AdImage::class);

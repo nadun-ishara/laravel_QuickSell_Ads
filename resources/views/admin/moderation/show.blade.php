@@ -42,8 +42,8 @@
                         <x-status-badge :status="$ad->status" />
                     </div>
 
-                    <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-                        @foreach (['Category' => $ad->category->name, 'Location' => $ad->location->name, 'Negotiable' => $ad->is_negotiable ? 'Yes' : 'No', 'Posted' => $ad->created_at->format('M d, Y')] as $label => $value)
+                    <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+                        @foreach (['Category' => $ad->category->name, 'Location' => $ad->location->name, 'Negotiable' => $ad->is_negotiable ? 'Yes' : 'No', 'Phone' => $ad->phone ?? 'Not added', 'Posted' => $ad->created_at->format('M d, Y')] as $label => $value)
                             <div>
                                 <dt class="text-xs text-slate-500">{{ $label }}</dt>
                                 <dd class="font-bold text-slate-700">{{ $value }}</dd>

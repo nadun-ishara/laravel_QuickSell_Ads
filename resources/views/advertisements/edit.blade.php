@@ -38,6 +38,16 @@
                             class="w-full border-slate-100 bg-slate-50 rounded-[2rem] focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 font-bold text-slate-700 transition-all p-6">{{ $ad->description }}</textarea>
                     </div>
 
+                    <div>
+                        <label for="phone"
+                            class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-4">Phone Number</label>
+                        <input id="phone" type="tel" name="phone" value="{{ old('phone', $ad->phone) }}" maxlength="20" autocomplete="tel"
+                            placeholder="Ex: 077 123 4567"
+                            class="w-full border-slate-100 bg-slate-50 rounded-2xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 font-bold text-slate-700 transition-all p-4">
+                        <p class="text-xs text-slate-500 mt-2 ml-4">Everyone who opens your ad can see this number.</p>
+                        <x-input-error :messages="$errors->get('phone')" class="mt-1 ml-4" />
+                    </div>
+
                     <div class="pt-8 flex flex-col sm:flex-row gap-4 items-center justify-between">
                         <a href="{{ url()->previous() }}"
                             class="text-xs font-black text-slate-400 hover:text-slate-600 uppercase tracking-widest transition-colors">Cancel

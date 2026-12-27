@@ -103,6 +103,25 @@
                         </div>
                     </div>
 
+                    {{-- contact seller --}}
+                    <div class="mt-8 bg-slate-50 p-6 rounded-[2rem] border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="block text-xs text-slate-500 mb-1">Seller</span>
+                            <span class="block text-slate-800 font-bold">{{ $ad->user->name }}</span>
+                            @if (! $ad->phone)
+                                <span class="block text-sm text-slate-500 mt-1">This seller has not added a phone number yet.</span>
+                            @endif
+                        </div>
+                        @if ($ad->phone)
+                            <a href="{{ $ad->phoneLink() }}" class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3.5 rounded-2xl transition-colors whitespace-nowrap">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                <span class="sr-only">Call</span> {{ $ad->phone }}
+                            </a>
+                        @elseif ($ad->user_id === auth()->id())
+                            <a href="{{ route('advertisements.edit', $ad->id) }}" class="text-sm font-bold text-indigo-600 hover:underline">Add your phone number</a>
+                        @endif
+                    </div>
+
                     {{-- report this ad --}}
                     @if ($ad->status === 'active' && $ad->user_id !== auth()->id())
                         <div class="mt-8 text-sm" x-data="{ open: @js($errors->hasAny(['reason', 'details'])) }">

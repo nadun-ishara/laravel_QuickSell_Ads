@@ -22,7 +22,10 @@ class PublicAdvertisementController extends Controller
             ->take(8)
             ->get();
 
-        return view('welcome', compact('ads'));
+        // The count is the same as the number of results after clicking the category
+        $categories = Category::withCount('activeAds')->orderBy('id')->get();
+
+        return view('welcome', compact('ads', 'categories'));
     }
 
     /**
@@ -46,7 +49,7 @@ class PublicAdvertisementController extends Controller
      */
     public function show(string $id)
     {
-        $ad = Advertisement::with(['category', 'location', 'images'])->findOrFail($id);
+        $ad = Advertisement::with(['category', 'location', 'images', 'user'])->findOrFail($id);
         Gate::authorize('view', $ad);
 
         return view('advertisements.show', compact('ad'));
