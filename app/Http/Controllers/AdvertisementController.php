@@ -36,7 +36,10 @@ class AdvertisementController extends Controller
         $categories = Category::all();
         $locations = Location::all();
 
-        return view('advertisements.create', compact('categories', 'locations'));
+        // Start with the number from the seller's last ad
+        $phone = auth()->user()->advertisements()->whereNotNull('phone')->latest('id')->value('phone');
+
+        return view('advertisements.create', compact('categories', 'locations', 'phone'));
     }
 
     /**
@@ -77,7 +80,7 @@ class AdvertisementController extends Controller
      */
     public function show(string $id)
     {
-        $ad = Advertisement::with(['images', 'category', 'location'])->findOrFail($id);
+        $ad = Advertisement::with(['images', 'category', 'location', 'user'])->findOrFail($id);
         Gate::authorize('view', $ad);
 
         return view('advertisements.show', compact('ad'));
@@ -109,8 +112,9 @@ class AdvertisementController extends Controller
         'title' => 'required|string|min:5|max:255',
         'price' => 'required|numeric|min:1',
         'description' => 'required|string|min:10',
+        'phone' => Advertisement::PHONE_RULES,
         'new_images.*' => 'image|mimes:jpeg,png,jpg|max:16384'
-    ]);
+    ], ['phone.regex' => Advertisement::PHONE_MESSAGE]);
 
     $ad->update($validated);
 

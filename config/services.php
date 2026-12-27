@@ -40,7 +40,8 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
         'guzzle' => [
-            'verify' => false,
+            // Always check Google's certificate. A local PC without a CA list can give the file path here.
+            'verify' => env('GOOGLE_CA_BUNDLE') ?: true,
         ],
     ],
 

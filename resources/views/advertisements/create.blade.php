@@ -115,6 +115,17 @@
                     @enderror
                 </div>
 
+                <div class="space-y-2">
+                    <label for="phone" class="text-sm font-bold text-[#0f172a] ml-1">Phone Number</label>
+                    <input id="phone" type="tel" name="phone" value="{{ old('phone', $phone) }}" maxlength="20" autocomplete="tel"
+                           placeholder="Ex: 077 123 4567"
+                           class="w-full px-6 py-4 bg-[#f8fafc] border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent transition-all outline-none text-slate-700">
+                    <p class="text-xs text-slate-500 ml-2">Everyone who opens your ad can see this number.</p>
+                    @error('phone')
+                        <p class="text-red-500 text-xs mt-1 font-bold italic ml-2">* {{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="space-y-4">
                     <label class="text-sm font-black text-[#0f172a] ml-1 uppercase tracking-tighter">Upload Images</label>
 

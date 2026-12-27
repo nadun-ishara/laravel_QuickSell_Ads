@@ -16,6 +16,12 @@ class Category extends Model
         return $this->hasMany(Advertisement::class);
     }
 
+    /** Live ads only: the ones visitors can see. */
+    public function activeAds()
+    {
+        return $this->advertisements()->where('status', 'active');
+    }
+
     public function children()
     {
         return $this->hasMany(Category::class, 'parent_id');

@@ -12,8 +12,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Sample ads for testing and demos. Safe to run more than once: ads that
- * already exist are skipped, and other ads are never touched.
+ * Sample ads for testing and demos. Safe to run more than once: sample ads that
+ * already exist only get a phone number if they have none, and other ads are
+ * never touched.
  *
  * php artisan db:seed --class=AdvertisementSeeder
  */
@@ -30,6 +31,9 @@ class AdvertisementSeeder extends Seeder
         'other' => ['#db2777', '#831843', '🎁'],
     ];
 
+    /** Made-up numbers, one for each sample seller. */
+    private const PHONES = ['077 000 0001', '077 000 0002', '077 000 0003'];
+
     public function run(): void
     {
         $this->call([RoleSeeder::class, CategorySeeder::class, LocationSeeder::class]);
@@ -41,7 +45,14 @@ class AdvertisementSeeder extends Seeder
         foreach ($this->ads() as $index => [$category, $location, $title, $price, $negotiable, $status, $description]) {
             $slug = 'sample-'.Str::slug($title);
 
-            if (Advertisement::where('slug', $slug)->exists()) {
+            $seller = $index % count($sellers);
+            $phone = self::PHONES[$seller];
+
+            if ($existing = Advertisement::firstWhere('slug', $slug)) {
+                if (! $existing->phone) {
+                    $existing->update(['phone' => $phone]);
+                }
+
                 continue;
             }
 
@@ -49,7 +60,8 @@ class AdvertisementSeeder extends Seeder
             $postedAt = now()->subHours($index * 7 + 1);
 
             $ad = Advertisement::forceCreate([
-                'user_id' => $sellers[$index % count($sellers)]->id,
+                'user_id' => $sellers[$seller]->id,
+                'phone' => $phone,
                 'category_id' => $categories[$category],
                 'location_id' => $locations[$location],
                 'title' => $title,
